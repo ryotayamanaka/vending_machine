@@ -217,38 +217,39 @@ app.post("/api/purchase", (req, res) => {
   });
 });
 
-// 在庫補充（管理用）
+// 全商品在庫補充（管理用）
 app.post("/api/restock", (req, res) => {
-  const { productId, quantity } = req.body;
+  const results = [];
+  let totalAdded = 0;
 
-  if (!productId) {
-    return res.status(400).json({ error: "商品IDが指定されていません" });
-  }
+  PRODUCTS.forEach((product) => {
+    const inv = inventory.get(product.id);
+    const added = inv.maxStock - inv.stock;
 
-  const product = PRODUCTS.find((p) => p.id === productId);
-  if (!product) {
-    return res.status(404).json({ error: "商品が見つかりません" });
-  }
+    if (added > 0) {
+      inv.stock = inv.maxStock;
+      inv.lastRestocked = new Date().toISOString();
+      inventory.set(product.id, inv);
+      totalAdded += added;
 
-  const inv = inventory.get(productId);
-  const addQuantity = quantity || inv.maxStock - inv.stock;
-  const newStock = Math.min(inv.stock + addQuantity, inv.maxStock);
-  const actualAdded = newStock - inv.stock;
+      results.push({
+        productId: product.id,
+        productName: product.name,
+        added,
+        newStock: inv.maxStock,
+      });
+    }
+  });
 
-  inv.stock = newStock;
-  inv.lastRestocked = new Date().toISOString();
-  inventory.set(productId, inv);
-
-  console.log(`[VENDING] 補充: ${product.name} +${actualAdded} (在庫: ${newStock})`);
+  console.log(`[VENDING] 全商品補充: ${results.length}商品, +${totalAdded}本`);
 
   res.json({
     success: true,
-    productId,
-    productName: product.name,
-    added: actualAdded,
-    newStock,
-    maxStock: inv.maxStock,
-    message: `${product.name}を${actualAdded}本補充しました`,
+    restockedProducts: results.length,
+    totalAdded,
+    details: results,
+    message: `${results.length}商品を補充しました（合計+${totalAdded}本）`,
+    restockedAt: new Date().toISOString(),
   });
 });
 

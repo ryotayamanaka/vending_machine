@@ -126,6 +126,15 @@ const TOOLS: Tool[] = [
       properties: {},
     },
   },
+  {
+    name: "restock_all",
+    description:
+      "全商品の在庫を満タンに補充します。在庫が減っている商品のみ補充されます。",
+    inputSchema: {
+      type: "object",
+      properties: {},
+    },
+  },
 ];
 
 /**
@@ -297,6 +306,27 @@ export function createServer(): Server {
           }
 
           const data = await response.json();
+          return {
+            content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
+          };
+        }
+
+        case "restock_all": {
+          const response = await fetch(`${VENDING_SERVER_URL}/api/restock`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({}),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            return {
+              content: [{ type: "text", text: JSON.stringify(data) }],
+              isError: true,
+            };
+          }
+
           return {
             content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
           };
