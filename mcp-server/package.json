@@ -1,0 +1,31 @@
+{
+  "name": "vending-machine-mcp",
+  "version": "1.0.0",
+  "description": "MCP Server for Vending Machine Emulator",
+  "type": "module",
+  "main": "dist/http-server.js",
+  "bin": {
+    "vending-mcp": "dist/http-server.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "start": "node dist/http-server.js",
+    "prepare": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "vending-machine",
+    "model-context-protocol"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.1",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.10.5",
+    "typescript": "^5.7.2"
+  }
+}
