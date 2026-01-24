@@ -16,6 +16,9 @@ const VENDING_SERVER_URL =
   process.env.VENDING_SERVER_URL || "http://localhost:3000";
 const TOOL_PREFIX = process.env.TOOL_PREFIX || "";
 
+// タイムアウト設定（ミリ秒）
+const FETCH_TIMEOUT = 10000; // 10秒
+
 /**
  * ツール名にプレフィックスを付加
  */
@@ -174,7 +177,9 @@ export function createServer(): Server {
           const url = new URL(`${VENDING_SERVER_URL}/api/products`);
           if (category) url.searchParams.set("category", category);
 
-          const response = await fetch(url.toString());
+          const response = await fetch(url.toString(), {
+            signal: AbortSignal.timeout(FETCH_TIMEOUT),
+          });
           const data = await response.json();
 
           return {
@@ -190,7 +195,8 @@ export function createServer(): Server {
         case "get_product": {
           const { productId } = args as { productId: string };
           const response = await fetch(
-            `${VENDING_SERVER_URL}/api/products/${productId}`
+            `${VENDING_SERVER_URL}/api/products/${productId}`,
+            { signal: AbortSignal.timeout(FETCH_TIMEOUT) }
           );
 
           if (!response.ok) {
@@ -208,7 +214,9 @@ export function createServer(): Server {
         }
 
         case "get_inventory": {
-          const response = await fetch(`${VENDING_SERVER_URL}/api/inventory`);
+          const response = await fetch(`${VENDING_SERVER_URL}/api/inventory`, {
+            signal: AbortSignal.timeout(FETCH_TIMEOUT),
+          });
           const data = await response.json();
 
           return {
@@ -226,6 +234,7 @@ export function createServer(): Server {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ productId, quantity: quantity || 1 }),
+            signal: AbortSignal.timeout(FETCH_TIMEOUT),
           });
 
           const data = await response.json();
@@ -247,7 +256,9 @@ export function createServer(): Server {
           const url = new URL(`${VENDING_SERVER_URL}/api/purchases`);
           if (limit) url.searchParams.set("limit", limit.toString());
 
-          const response = await fetch(url.toString());
+          const response = await fetch(url.toString(), {
+            signal: AbortSignal.timeout(FETCH_TIMEOUT),
+          });
           const data = await response.json();
 
           return {
@@ -264,6 +275,7 @@ export function createServer(): Server {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ content }),
+              signal: AbortSignal.timeout(FETCH_TIMEOUT),
             }
           );
 
@@ -282,7 +294,9 @@ export function createServer(): Server {
         }
 
         case "get_signage_status": {
-          const response = await fetch(`${VENDING_SERVER_URL}/api/signage`);
+          const response = await fetch(`${VENDING_SERVER_URL}/api/signage`, {
+            signal: AbortSignal.timeout(FETCH_TIMEOUT),
+          });
 
           if (!response.ok) {
             if (response.status === 404) {
@@ -316,6 +330,7 @@ export function createServer(): Server {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({}),
+            signal: AbortSignal.timeout(FETCH_TIMEOUT),
           });
 
           const data = await response.json();
